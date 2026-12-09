@@ -63,9 +63,16 @@ pip install rda_python_common
 auto-detects which driver is installed at import time and prefers psycopg v3
 when both are present; no code changes are needed to switch drivers.
 
-The required dependency is the base `psycopg` package, which works whether
-psycopg was compiled from source or installed via a binary wheel.  If psycopg
-is not available on your system, install whichever driver works:
+The required dependency is `psycopg[binary]`, which pulls in the pre-built C
+implementation (`psycopg-binary`).  The base `psycopg` package alone falls back
+to a pure-Python implementation that decodes query results several times more
+slowly.  Check which one is in use with:
+
+```bash
+python -c "import psycopg; print(psycopg.pq.__impl__)"   # binary or c; python = slow
+```
+
+If psycopg is not available on your system, install whichever driver works:
 
 ```bash
 pip install psycopg || pip install psycopg2
@@ -165,7 +172,7 @@ PgLOG.pglog("hello", PgLOG.LOGWRN)
 python -c "import rda_python_common; print(rda_python_common.__version__)"
 ```
 
-You should see the installed version (currently `3.0.35`).  If the import
+You should see the installed version (currently `3.0.36`).  If the import
 fails, double-check that the active Python environment is the one where you
 ran `pip install`.
 
