@@ -2002,14 +2002,17 @@ class PgDBI(PgLOG):
       Returns:
          str: Country name (e.g. 'UNITED.STATES', 'GERMANY'), or 'UNKNOWN'.
       """
-      ms = re.search(r'\.(\w\w)$', email)
+      if not email: return "UNKNOWN"
+      email = email.strip().lower()
+      ms = re.search(r'\.([a-z]{2})$', email)
       if ms:
-         pgrec = self.pgget("countries", "token", "domain_id = '{}'".format(ms.group(1)), self.PGDBI['EXITLG'])
+         # countries.domain_id is stored in upper case ('CN'), so an exact match on
+         # the lower-case domain never hit and every ccTLD address came back None
+         pgrec = self.pgget("countries", "token", "domain_id = '{}'".format(ms.group(1).upper()), self.PGDBI['EXITLG'])
          if pgrec: return pgrec['token']
       elif re.search(r'\.(gov|edu|mil|org|com|net)$', email):
          return "UNITED.STATES"
-      else:
-         return "UNKNOWN"
+      return "UNKNOWN"
 
    def reset_rdadb_version(self, dsid):
       """Increment the version counter for a dataset record in RDADB.
